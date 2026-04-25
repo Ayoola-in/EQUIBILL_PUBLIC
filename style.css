@@ -1,0 +1,660 @@
+
+      
+        /* --- RESET & BASE --- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+}
+
+body {
+  background: #f1f5f9;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 12px;
+  padding: env(safe-area-inset-top, 12px) env(safe-area-inset-right, 12px)
+    env(safe-area-inset-bottom, 12px) env(safe-area-inset-left, 12px);
+  /* Prevents the annoying browser "pull-to-refresh" inside the app */
+  overscroll-behavior-y: contain; 
+}
+
+.app-wrapper {
+  max-width: 800px;
+  width: 100%;
+  background: white;
+  border-radius: 28px;
+  box-shadow: 0 10px 30px rgba(0, 20, 40, 0.06);
+  padding: 1.5rem 1.2rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(2px);
+}
+
+/* Native App feel: Disable text selection on UI elements */
+h1, h2, h3, .dropdown-header, button, .item-row {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Android-friendly tap highlights */
+button,
+select,
+.dropdown-header,
+.item-row,
+input[type="text"],
+input[type="number"],
+input[type="month"] {
+  -webkit-tap-highlight-color: rgba(47, 124, 240, 0.15);
+  touch-action: manipulation;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #0a2e4a;
+}
+
+h1 {
+  font-size: 1.9rem;
+  margin-bottom: 0.2rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+h1 span {
+  background: #e3ebf6;
+  padding: 0.2rem 1rem;
+  border-radius: 50px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #0a4b6e;
+}
+
+/* DASHBOARD */
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.card {
+  background: white;
+  border-radius: 28px;
+  padding: 1.5rem 1.2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  border: 1px solid #edf2f9;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1.2rem;
+  flex-wrap: wrap;
+}
+
+.section-header h2 {
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* --- BIG TOUCH FRIENDLY INPUTS --- */
+.input-group {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin-bottom: 1.2rem;
+}
+
+.input-group label {
+  font-weight: 600;
+  color: #1f3e5c;
+  font-size: 0.9rem;
+  margin-left: 6px;
+}
+
+input,
+select,
+button,
+.custom-select-search {
+  border-radius: 20px;
+  border: 1.5px solid #e2eaf0;
+  padding: 0.9rem 1.2rem;
+  font-size: 1rem;
+  background: white;
+  transition: all 0.15s;
+  width: 100%;
+}
+
+input:focus,
+select:focus,
+.search-input:focus {
+  border-color: #2f7cf0;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(47, 124, 240, 0.15);
+}
+
+button {
+  background: #f0f6ff;
+  font-weight: 700;
+  color: #1a5e9c;
+  border: none;
+  padding: 0.9rem 1.2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 40px;
+  transition: background 0.08s;
+  cursor: pointer;
+}
+
+button.primary {
+  background: #0a2e4a;
+  color: white;
+  box-shadow: 0 6px 14px rgba(10, 46, 74, 0.25);
+}
+
+button.primary:active {
+  background: #144a6f;
+  transform: scale(0.98);
+}
+
+button.secondary {
+  background: white;
+  border: 1.8px solid #cbd6e2;
+  color: #1f4865;
+}
+
+button.small {
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+}
+
+button.icon-btn {
+  padding: 0.5rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: #4a6a85;
+  font-size: 1.2rem;
+}
+
+button.icon-btn:hover {
+  background: #eef3f9;
+}
+
+button.icon-btn.delete-btn {
+  color: #b91c1c;
+}
+
+button.icon-btn.delete-btn:hover {
+  background: #fee2e2;
+}
+
+button.icon-btn.edit-btn {
+  color: #0a2e4a;
+}
+
+/* --- TOGGLE SWITCH for VAT --- */
+.toggle-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f2f8ff;
+  padding: 0.8rem 1.2rem;
+  border-radius: 50px;
+  margin: 1rem 0 0.5rem;
+  border: 1px solid #e2eaf0;
+}
+
+.toggle-label {
+  font-weight: 600;
+  color: #1f3e5c;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 30px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: .3s;
+  border-radius: 30px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 24px;
+  width: 24px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .3s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: #0a2e4a;
+}
+
+input:checked + .slider:before {
+  transform: translateX(30px);
+}
+
+/* --- SEARCHABLE DROPDOWN --- */
+.custom-select-container {
+  position: relative;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.custom-select-search {
+  width: 100%;
+  padding: 0.9rem 1.2rem;
+  border-radius: 30px;
+  background: white;
+  border: 1.5px solid #e2eaf0;
+  font-size: 1rem;
+}
+
+.dropdown-options {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: white;
+  border-radius: 20px;
+  border: 1px solid #dee7ef;
+  max-height: 280px;
+  overflow-y: auto;
+  z-index: 30;
+  box-shadow: 0 10px 25px rgba(0, 20, 40, 0.12);
+  display: none;
+}
+
+.dropdown-options.show {
+  display: block;
+}
+
+/* Scrollbar for search results */
+.dropdown-options::-webkit-scrollbar {
+  width: 6px;
+}
+.dropdown-options::-webkit-scrollbar-thumb {
+  background: #cbd6e2;
+  border-radius: 10px;
+}
+
+.dropdown-option {
+  padding: 0.9rem 1.2rem;
+  border-bottom: 1px solid #f0f4fa;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dropdown-option:active {
+  background: #e5f0ff;
+}
+
+.dropdown-option:last-child {
+  border-bottom: none;
+}
+
+.option-price {
+  font-weight: 600;
+  color: #0a2e4a;
+  background: #ecf3fa;
+  padding: 0.3rem 0.9rem;
+  border-radius: 40px;
+  font-size: 0.9rem;
+}
+
+.no-option {
+  padding: 1rem;
+  color: #5e7e9c;
+  text-align: center;
+}
+
+/* inventory dropdown (collapsible) */
+.inventory-dropdown-wrapper {
+  margin-top: 1.8rem;
+  border-top: 1px dashed #d4e0ea;
+  padding-top: 1.2rem;
+}
+
+.dropdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  background: #f2f8ff;
+  padding: 0.9rem 1.4rem;
+  border-radius: 50px;
+}
+
+.dropdown-header span {
+  font-weight: 700;
+  color: #0a2e4a;
+}
+
+.dropdown-icon {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.inventory-collapse {
+  max-height: 350px;
+  overflow-y: auto;
+  transition: max-height 0.25s ease;
+  padding: 0.5rem 0.2rem 0.2rem;
+}
+
+.inventory-collapse.collapsed {
+  max-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* item rows */
+.item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fafcff;
+  padding: 0.9rem 1.2rem;
+  border-radius: 20px;
+  margin-bottom: 0.5rem;
+  border: 1px solid #f0f4fe;
+}
+
+.item-info {
+  font-weight: 600;
+  color: #1a3346;
+  font-size: 1rem;
+}
+
+.item-price {
+  background: #e1ecfe;
+  padding: 0.4rem 1rem;
+  border-radius: 40px;
+  font-weight: 700;
+  color: #0a2e4a;
+}
+
+/* --- BILL PREVIEW --- */
+.preview-invoice {
+  background: #f4faff;
+  border-radius: 28px;
+  padding: 1.5rem 1.2rem;
+  margin-top: 1.5rem;
+  border: 1px solid #e9f0f6;
+}
+
+#calculationTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+#calculationTable th {
+  text-align: left;
+  color: #2c4e6b;
+  font-weight: 600;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid #cddae6;
+}
+
+#calculationTable td {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid #dce3ec;
+}
+
+#calculationTable td:last-child {
+  text-align: right;
+}
+
+#calculationTable td.actions-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.vat-line {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  font-size: 0.95rem;
+  color: #1f4865;
+  border-bottom: 1px dashed #b5c8d9;
+}
+
+.vat-line.disabled {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.grand-total {
+  margin-top: 0.8rem;
+  background: #0a2e4a;
+  color: white;
+  padding: 1rem 1.4rem;
+  border-radius: 60px;
+  display: flex;
+  justify-content: space-between;
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+
+.client-area {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 1.2rem 0 1rem;
+}
+
+/* New styles for address/faculty/department fields */
+.client-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.client-details input {
+  background: #ffffff;
+  border: 1.5px solid #dde5ed;
+}
+
+.client-details input:focus {
+  border-color: #2f7cf0;
+}
+
+.client-details label {
+  font-weight: 600;
+  color: #1f3e5c;
+  font-size: 0.9rem;
+  margin-left: 6px;
+  margin-top: 0.2rem;
+}
+
+/* Prepared by field */
+.prepared-by-container {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #d4e0ea;
+}
+
+.prepared-by-container input {
+  background: #ffffff;
+  border: 1.5px solid #dde5ed;
+  padding: 0.8rem 1rem;
+}
+
+/* Date picker styles */
+.date-range-container {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 0.8rem;
+  align-items: flex-end;
+}
+
+.date-input-group {
+  flex: 1;
+  min-width: 140px;
+}
+
+.date-input-group label {
+  font-weight: 600;
+  margin-left: 6px;
+  color: #1f3e5c;
+  font-size: 0.9rem;
+  display: block;
+  margin-bottom: 4px;
+}
+
+input[type="month"] {
+  width: 100%;
+  padding: 0.9rem 1.2rem;
+  border-radius: 20px;
+  border: 1.5px solid #e2eaf0;
+  font-size: 1rem;
+  background: white;
+  margin-top: 0;
+}
+
+.month-difference-badge {
+  background: #e3ebf6;
+  padding: 0.5rem 1rem;
+  border-radius: 40px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #0a2e4a;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.month-difference-container {
+  display: flex;
+  align-items: center;
+  min-width: 110px;
+}
+
+/* --- PWA INSTALL BUTTON --- */
+#installContainer {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 100;
+}
+
+#installButton {
+  background: #0a2e4a;
+  color: white;
+  border: none;
+  border-radius: 60px;
+  padding: 14px 24px;
+  font-weight: 700;
+  box-shadow: 0 10px 25px rgba(10, 46, 74, 0.4);
+  display: none;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+  animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#installButton.show {
+  display: flex;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Hide installer if already running as an app */
+@media (display-mode: standalone) {
+  #installContainer {
+    display: none !important;
+  }
+}
+
+/* --- PRINT STYLES --- */
+@media print {
+  body {
+    background: white !important;
+    padding: 0 !important;
+  }
+  .app-wrapper, #installContainer, button, .no-print {
+    display: none !important;
+  }
+  .print-invoice-area {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 20px !important;
+  }
+  @page {
+    margin: 0.5cm;
+  }
+}
+
+.print-invoice-area {
+  display: none;
+}
+
+/* Utils */
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.text-muted {
+  color: #55738f;
+}
