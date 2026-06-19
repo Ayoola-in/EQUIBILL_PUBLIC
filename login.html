@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover" />
+  <title>EquiBill · Login</title>
+  <meta name="theme-color" content="#0a2e4a">
+  <link rel="stylesheet" href="style.css" />
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+</head>
+<body style="padding-bottom: 0;">
+  <div class="bg-bubble-1"></div>
+  <div class="bg-bubble-2"></div>
+  
+  <div class="app-wrapper" style="max-width: 400px; padding: 2.5rem 2rem; margin: auto;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <img src="icons/APP_ICON.png" alt="EquiBill Logo" style="width: 60px; height: 60px; border-radius: 12px; margin-bottom: 1rem; box-shadow: var(--shadow-sm);">
+      <h1 style="justify-content: center;">Welcome Back</h1>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">Sign in to your EquiBill account</p>
+    </div>
+
+    <form id="loginForm">
+      <div class="input-group">
+        <label for="usernameInput">Username</label>
+        <input type="text" id="usernameInput" required placeholder="Enter your username">
+      </div>
+      
+      <div class="input-group">
+        <label for="passwordInput">Password</label>
+        <input type="password" id="passwordInput" required placeholder="Enter your password">
+      </div>
+      
+      <button type="submit" class="primary" style="width: 100%; margin-top: 1rem; padding: 0.8rem;">Sign In</button>
+    </form>
+    
+    <div style="text-align: center; margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-muted);">
+      Don't have an account? <a href="signup.html" style="color: var(--primary); font-weight: 600; text-decoration: none;">Sign Up</a>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("usernameInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      const btn = e.target.querySelector('button');
+      
+      try {
+        btn.disabled = true;
+        btn.textContent = "Signing In...";
+        await window.EquiBillAuth.loginUser(username, password);
+        window.location.href = "index.html";
+      } catch (err) {
+        alert(err.message);
+        btn.disabled = false;
+        btn.textContent = "Sign In";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -2,6 +2,24 @@ const DB_NAME = 'EquiBillDB';
 const DB_VERSION = 1;
 const STORE_NAME = 'equibill_store';
 
+// Apply theme synchronously to prevent FOUC (runs at end of body)
+(function() {
+  if (localStorage.getItem('equibill_theme') === 'dark') {
+    document.body.classList.add('dark-mode');
+  }
+
+  // Auth check
+  const path = window.location.pathname;
+  const isAuthPage = path.endsWith('login.html') || path.endsWith('signup.html');
+  const session = localStorage.getItem('equibill_session');
+
+  if (!session && !isAuthPage) {
+    window.location.href = 'login.html';
+  } else if (session && isAuthPage) {
+    window.location.href = 'index.html';
+  }
+})();
+
 const initDB = () => {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);

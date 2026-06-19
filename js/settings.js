@@ -10,7 +10,8 @@
     BIZ_CONTACT: "equibill_biz_contact",
     BIZ_LOGO: "equibill_biz_logo",
     BIZ_CURRENCY: "equibill_biz_currency",
-    TAX_RATE: "equibill_tax_rate"
+    TAX_RATE: "equibill_tax_rate",
+    HISTORY: "equibill_history"
   };
 
   let bizName = "EquiBill";
@@ -25,6 +26,13 @@
   const taxRateInput = document.getElementById("taxRateInput");
   const saveSettingsBtn = document.getElementById("saveSettingsBtn");
   const resetFullAppBtn = document.getElementById("resetFullAppBtn");
+
+  const exportCsvBtn = document.getElementById("exportCsvBtn");
+  const exportJsonBtn = document.getElementById("exportJsonBtn");
+  const importJsonBtn = document.getElementById("importJsonBtn");
+  const importJsonFile = document.getElementById("importJsonFile");
+
+  const darkModeToggle = document.getElementById("darkModeToggle");
 
   const logoFileInput = document.getElementById("logoFileInput");
   const logoDropzone = document.getElementById("logoDropzone");
@@ -60,6 +68,10 @@
       appLogoImg.src = "icons/APP_ICON.png";
       logoPreviewImg.src = "icons/APP_ICON.png";
       logoPreviewWrapper.style.display = "flex";
+    }
+
+    if (localStorage.getItem('equibill_theme') === 'dark') {
+      darkModeToggle.checked = true;
     }
   };
 
@@ -125,6 +137,68 @@
     }
   };
 
+  const exportToCSV = async () => {
+    const history = await Storage.get(STORAGE_KEYS.HISTORY) || [];
+    if (history.length === 0) {
+      alert("No history available to export.");
+      return;
+    }
+    
+    let csvContent = "Date,Invoice ID,Client Name,Total,Amount Paid,Balance Due\n";
+    history.forEach(row => {
+      // Escape commas in strings
+      const client = `"${(row.clientName || '').replace(/"/g, '""')}"`;
+      csvContent += `${row.dateStr},${row.id},${client},${row.finalTotal},${row.amountPaid},${row.balanceDue}\n`;
+    });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `EquiBill_Ledger_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const exportToJson = async () => {
+    const backupData = {};
+    for (const key of Object.values(STORAGE_KEYS)) {
+      backupData[key] = await Storage.get(key);
+    }
+    const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `EquiBill_Backup_${new Date().toISOString().split('T')[0]}.json`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const importFromJson = async (file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        let restoredCount = 0;
+        for (const [key, value] of Object.entries(data)) {
+          if (value !== undefined && value !== null) {
+            await Storage.set(key, value);
+            restoredCount++;
+          }
+        }
+        alert(`Backup restored successfully! (${restoredCount} keys updated). The app will now reload.`);
+        window.location.reload();
+      } catch (err) {
+        alert("Failed to parse backup file. Please ensure it is a valid EquiBill JSON backup.");
+        console.error(err);
+      }
+    };
+    reader.readAsText(file);
+  };
+
   const attachEvents = () => {
     logoDropzone.addEventListener("click", (e) => {
       if (e.target.closest("#removeLogoBtn")) return;
@@ -147,6 +221,35 @@
 
     saveSettingsBtn.addEventListener("click", async (e) => { e.preventDefault(); await saveBusinessSettings(); });
     resetFullAppBtn.addEventListener("click", resetFullApplication);
+    
+    if (darkModeToggle) {
+      darkModeToggle.addEventListener("change", (e) => {
+        if (e.target.checked) {
+          localStorage.setItem('equibill_theme', 'dark');
+          document.body.classList.add('dark-mode');
+        } else {
+          localStorage.setItem('equibill_theme', 'light');
+          document.body.classList.remove('dark-mode');
+        }
+      });
+    }
+
+    if (exportCsvBtn) exportCsvBtn.addEventListener("click", exportToCSV);
+    if (exportJsonBtn) exportJsonBtn.addEventListener("click", exportToJson);
+    if (importJsonBtn) {
+      importJsonBtn.addEventListener("click", () => importJsonFile.click());
+    }
+    if (importJsonFile) {
+      importJsonFile.addEventListener("change", (e) => {
+        if (e.target.files.length > 0) {
+          if (confirm("Are you sure you want to restore this backup? This will overwrite your existing data.")) {
+            importFromJson(e.target.files[0]);
+          } else {
+            e.target.value = ''; // clear input
+          }
+        }
+      });
+    }
   };
 
   await loadState();

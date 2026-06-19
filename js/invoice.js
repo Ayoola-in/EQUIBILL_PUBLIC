@@ -384,10 +384,10 @@
     alert("Customer profile saved successfully!");
   });
 
-  const generateAndPrintInvoice = async () => {
+  const generateInvoiceData = async () => {
     recalcAndRenderBill();
-    if (billLines.length === 0) { alert("No items to invoice"); return; }
-    if (!startDateInput.value || !endDateInput.value) { alert("Please select both start and end dates"); return; }
+    if (billLines.length === 0) { alert("No items to invoice"); return null; }
+    if (!startDateInput.value || !endDateInput.value) { alert("Please select both start and end dates"); return null; }
 
     const clientName = clientNameInput.value.trim() || "Client (not specified)";
     const clientAddress = clientAddressInput.value.trim() || "";
@@ -426,6 +426,15 @@
     const amtPaid = parseFloat(amountPaidInput.value) || 0;
     const balanceDue = roundToTwo(finalTotal - amtPaid);
 
+    // Create initial payments array if amount paid is > 0
+    const payments = [];
+    if (amtPaid > 0) {
+      payments.push({
+        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        amount: amtPaid
+      });
+    }
+
     // Save to history
     const invoiceRecord = {
       id: billInfo.full,
@@ -435,11 +444,10 @@
       timestamp: Date.now(),
       finalTotal,
       amountPaid: amtPaid,
-      balanceDue: Math.max(0, balanceDue)
+      balanceDue: Math.max(0, balanceDue),
+      payments: payments
     };
-    historyStore.unshift(invoiceRecord);
-    await Storage.set(STORAGE_KEYS.HISTORY, historyStore);
-
+    
     // Render print data
     const printData = {
       bizName, bizContact, bizLogo, currency: bizCurrency,
@@ -448,34 +456,70 @@
       billLines, monthlySum, totalBeforeVat: subtotalAfterDiscount, // Note: printInvoice template uses this logic 
       includeVAT, vatAmount, finalTotal,
       // Pass down extras to be injected directly
-      discountAmount, amtPaid, balanceDue
+      discountAmount, amtPaid, balanceDue, payments
     };
 
-    // Modified print generation (we'll need to update Render.printInvoice slightly, or just use the existing and append logic)
+    invoiceRecord.printData = printData;
+    historyStore.unshift(invoiceRecord);
+    await Storage.set(STORAGE_KEYS.HISTORY, historyStore);
+
+    return { printData, invoiceRecord, billInfo };
+  };
+
+  const renderPrintDOM = (printData) => {
     Render.printInvoice(printContainer, printData);
     
     // Inject the new fields directly into the printed DOM
     const pTable = printContainer.querySelector('.print-summary-table');
     if (pTable) {
       let extraHtml = '';
-      if (discountAmount > 0) {
-        extraHtml += `<tr><td style="padding: 4px 0; color:#555;">Discount:</td><td style="text-align: right; font-weight: bold; color:#d9534f;">- ${bizCurrency}${discountAmount.toFixed(2)}</td></tr>`;
+      if (printData.discountAmount > 0) {
+        extraHtml += `<tr><td style="padding: 4px 0; color:#555;">Discount:</td><td style="text-align: right; font-weight: bold; color:#d9534f;">- ${bizCurrency}${printData.discountAmount.toFixed(2)}</td></tr>`;
       }
       extraHtml += `
-        <tr><td style="padding: 4px 0; color:#555;">Amount Paid:</td><td style="text-align: right; font-weight: bold;">${bizCurrency}${amtPaid.toFixed(2)}</td></tr>
-        <tr><td style="padding: 4px 0; color:#555; font-size:1.1em;"><strong>Balance Due:</strong></td><td style="text-align: right; font-weight: bold; font-size:1.1em;">${bizCurrency}${Math.max(0, balanceDue).toFixed(2)}</td></tr>
+        <tr><td style="padding: 4px 0; color:#555;">Amount Paid:</td><td style="text-align: right; font-weight: bold;">${bizCurrency}${printData.amtPaid.toFixed(2)}</td></tr>
+        <tr><td style="padding: 4px 0; color:#555; font-size:1.1em;"><strong>Balance Due:</strong></td><td style="text-align: right; font-weight: bold; font-size:1.1em;">${bizCurrency}${Math.max(0, printData.balanceDue).toFixed(2)}</td></tr>
       `;
       // Find where VAT is, insert before or after
       const tbody = pTable.querySelector('tbody') || pTable;
       tbody.insertAdjacentHTML('beforeend', extraHtml);
     }
+  };
+
+  const generateAndPrintInvoice = async () => {
+    const data = await generateInvoiceData();
+    if (!data) return;
+    
+    renderPrintDOM(data.printData);
 
     setTimeout(() => {
       window.print();
+      resetBillFull();
     }, 100);
-
-    resetBillFull();
   };
+
+  const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+  const generateAndDownloadPDF = async () => {
+    const data = await generateInvoiceData();
+    if (!data) return;
+    
+    renderPrintDOM(data.printData);
+
+    setTimeout(() => {
+      const opt = {
+        margin:       0.2,
+        filename:     `Invoice_${data.billInfo.filename}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2 },
+        jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+      };
+      
+      html2pdf().set(opt).from(printContainer).save().then(() => {
+        resetBillFull();
+      });
+    }, 100);
+  };
+
 
   // Events
   if (itemSearchInput) {
@@ -491,22 +535,24 @@
   }
 
   document.addEventListener("click", (e) => {
-    if (!e.target.closest("#customSelectContainer")) {
+    if (!e.target.closest("#customSelectContainer") && dropdownOptions) {
       dropdownOptions.classList.remove("show");
     }
-    if (!e.target.closest("#customerOptions") && e.target.id !== 'customerSearchInput') {
+    if (!e.target.closest("#customerOptions") && e.target.id !== 'customerSearchInput' && customerOptions) {
       customerOptions.classList.remove("show");
     }
   });
 
-  dropdownOptions.addEventListener("click", (e) => {
-    const opt = e.target.closest(".dropdown-option");
-    if (!opt) return;
-    document.querySelectorAll(".dropdown-option").forEach((o) => o.classList.remove("selected"));
-    opt.classList.add("selected");
-    if (itemSearchInput) itemSearchInput.value = opt.dataset.name;
-    dropdownOptions.classList.remove("show");
-  });
+  if (dropdownOptions) {
+    dropdownOptions.addEventListener("click", (e) => {
+      const opt = e.target.closest(".dropdown-option");
+      if (!opt) return;
+      document.querySelectorAll(".dropdown-option").forEach((o) => o.classList.remove("selected"));
+      opt.classList.add("selected");
+      if (itemSearchInput) itemSearchInput.value = opt.dataset.name;
+      dropdownOptions.classList.remove("show");
+    });
+  }
 
   vatToggle.addEventListener("change", recalcAndRenderBill);
   customVatRate.addEventListener("input", recalcAndRenderBill);
@@ -519,6 +565,10 @@
   addToBillBtn.addEventListener("click", (e) => { e.preventDefault(); addBillLineFromSearch(); });
   clearBillBtn.addEventListener("click", resetBillFull);
   printBillBtn.addEventListener("click", (e) => { e.preventDefault(); generateAndPrintInvoice(); });
+  if (downloadPdfBtn) {
+    downloadPdfBtn.addEventListener("click", (e) => { e.preventDefault(); generateAndDownloadPDF(); });
+  }
+
 
   // Init
   await loadState();

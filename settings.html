@@ -75,6 +75,37 @@
           💾 Save Profile Settings
         </button>
 
+        <div class="section-header" style="margin-top: 3rem;">
+          <h2>🌙 App Settings</h2>
+        </div>
+        <div class="toggle-container" style="margin-top: 0;">
+          <div class="toggle-label">
+            Dark Mode
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="darkModeToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="section-header" style="margin-top: 3rem;">
+          <h2>💾 Data Portability</h2>
+        </div>
+        <div class="input-group">
+          <label>Export Data</label>
+          <div style="display: flex; gap: 8px;">
+            <button id="exportCsvBtn" class="primary small" style="flex: 1;">📄 Export Ledger (CSV)</button>
+            <button id="exportJsonBtn" class="primary small" style="flex: 1; background-color: #6366f1;">📦 Full Backup (JSON)</button>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Import / Restore</label>
+          <div style="display: flex; gap: 8px;">
+            <button id="importJsonBtn" class="secondary small" style="flex: 1;">📥 Restore Backup (JSON)</button>
+            <input type="file" id="importJsonFile" accept=".json" style="display: none;" />
+          </div>
+        </div>
+
         <div style="margin-top: 3rem; text-align: center; border-top: 1px dashed var(--border-color); padding-top: 1rem;">
           <button id="resetFullAppBtn" class="secondary small" style="width: auto; color: var(--danger); border-color: var(--danger-glow);">
             ⚠️ Reset Application Data

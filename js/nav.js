@@ -14,6 +14,10 @@ document.addEventListener("DOMContentLoaded", () => {
         <span class="nav-icon">📖</span>
         <span>History</span>
       </a>
+      <a href="analytics.html" class="nav-item" id="nav-analytics">
+        <span class="nav-icon">📊</span>
+        <span>Analytics</span>
+      </a>
       <a href="settings.html" class="nav-item" id="nav-settings">
         <span class="nav-icon">⚙️</span>
         <span>Settings</span>
@@ -32,9 +36,13 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById('nav-invoice').classList.add('active');
   } else if (currentPath.includes('history.html')) {
     document.getElementById('nav-history').classList.add('active');
+  } else if (currentPath.includes('analytics.html')) {
+    const el = document.getElementById('nav-analytics');
+    if (el) el.classList.add('active');
   } else if (currentPath.includes('settings.html')) {
     document.getElementById('nav-settings').classList.add('active');
   } else {
-    document.getElementById('nav-dashboard').classList.add('active');
+    const el = document.getElementById('nav-dashboard');
+    if (el) el.classList.add('active');
   }
 });

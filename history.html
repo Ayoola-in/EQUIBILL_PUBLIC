@@ -51,7 +51,26 @@
     </div>
   </div>
 
+  <div id="invoiceModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Invoice Preview</h3>
+        <button class="modal-close-btn" id="closeModalBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalPrintContainer" class="print-invoice-area" style="display: block;"></div>
+      </div>
+      <div class="modal-footer no-print">
+        <button id="modalPrintBtn" class="primary">🖨️ Print</button>
+        <button id="modalDownloadPdfBtn" class="primary" style="background-color: #28a745;">📥 Download PDF</button>
+        <button id="modalCloseBtnFooter" class="secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/render.js"></script>
   <script src="js/nav.js"></script>
   <script src="js/history.js"></script>
 </body>
