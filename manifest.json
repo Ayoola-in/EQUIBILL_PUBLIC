@@ -1,7 +1,7 @@
 {
-  "name": "EquiBill Home Equipment",
+  "name": "EquiBill - Business Billing & Receipts",
   "short_name": "EquiBill",
-  "description": "Calculate equipment costs and generate VAT inclusive bills.",
+  "description": "Generate and print professional, VAT-inclusive receipts and invoices for any business.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
