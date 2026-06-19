@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover" />
+  <title>EquiBill · Invoice</title>
+  <meta name="theme-color" content="#0a2e4a">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-bubble-1"></div>
+  <div class="bg-bubble-2"></div>
+  <div class="app-wrapper">
+    <div class="flex-between">
+      <h1 class="header-logo-container">
+        <img id="appLogoImg" src="icons/APP_ICON.png" alt="Logo" class="header-logo">
+        <span id="appTitleText">EquiBill</span>
+        <span id="appSubtitleText" style="
+          background: #e3ebf6; padding: 0.25rem 1rem; border-radius: 50px;
+          font-size: 0.8rem; font-weight: 600; color: #0a4b6e; display: inline-block; margin-left: 8px;
+        ">Invoice Generator</span>
+      </h1>
+    </div>
+
+    <div class="dashboard" style="grid-template-columns: 1fr; margin-top: 1.8rem;">
+      <div class="card">
+        <div class="section-header">
+          <h2>🧾 Create bill</h2>
+        </div>
+
+        <!-- Saved Customer Profiles -->
+        <div class="input-group">
+          <label>Saved Customers</label>
+          <div class="custom-select-container">
+            <input type="text" id="customerSearchInput" class="custom-select-search" placeholder="Type to search or add customer..." autocomplete="off" />
+            <div id="customerOptions" class="dropdown-options"></div>
+          </div>
+          <button id="saveCustomerBtn" class="secondary small" style="margin-top: 8px;">💾 Save Customer Profile</button>
+        </div>
+
+        <div class="client-area no-print" style="border: 1px dashed var(--border-color); padding: 10px; border-radius: 8px;">
+          <label style="font-weight: 600">👤 Client Information</label>
+          <input type="text" id="clientNameInput" placeholder="Full name" autocomplete="off" />
+          <div class="client-details">
+            <input type="text" id="clientAddressInput" placeholder="Address" autocomplete="off" />
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <input type="text" id="clientFacultyInput" placeholder="Company / Org" autocomplete="off" style="flex: 1; min-width: 120px;" />
+              <input type="text" id="clientDepartmentInput" placeholder="Department / Group" autocomplete="off" style="flex: 1; min-width: 120px;" />
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 1rem;">
+          <label style="font-weight: 600; margin-left: 6px; color: #1f3e5c">🔍 Search & select item</label>
+          <div class="custom-select-container" id="customSelectContainer">
+            <input type="text" id="itemSearchInput" class="custom-select-search" placeholder="Type to search items/services..." autocomplete="off" />
+            <div id="dropdownOptions" class="dropdown-options"></div>
+          </div>
+        </div>
+
+        <div class="date-range-container" style="margin-top: 1rem;">
+          <div class="date-input-group">
+            <label>📅 From</label>
+            <input type="month" id="startDateInput" class="date-input" />
+          </div>
+          <div class="date-input-group">
+            <label>📅 To</label>
+            <input type="month" id="endDateInput" class="date-input" />
+          </div>
+          <div class="month-difference-container">
+            <div class="month-difference-badge" id="monthDifferenceBadge">
+              <span>🗓️</span><span id="monthDifferenceValue">1</span><span>months</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 0.8rem;">
+          <label style="font-weight: 600; margin-left: 6px">📊 Quantity</label>
+          <input type="number" id="quantity" placeholder="e.g. 2.5" step="0.01" min="0" style="margin-top: 6px" />
+        </div>
+
+        <button id="addToBillBtn" class="primary" style="width: 100%; border-radius: 50px;">
+          ➕ Add line to bill
+        </button>
+
+        <div class="preview-invoice">
+          <div class="preview-title" style="font-size: 1.2rem">📄 Current Bill</div>
+          <div class="prepared-by-container no-print" style="margin-bottom: 10px;">
+            <label style="font-weight: 600">✍️ Prepared by</label>
+            <input type="text" id="preparedByInput" placeholder="Name of preparer" autocomplete="off" />
+          </div>
+
+          <div style="overflow-x: auto">
+            <table id="calculationTable">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Qty</th>
+                  <th>Unit (<span class="curr-symbol-label">₦</span>)</th>
+                  <th>Subtotal (<span class="curr-symbol-label">₦</span>)</th>
+                  <th class="no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="billRowsBody"></tbody>
+            </table>
+          </div>
+
+          <div class="flex-between" style="margin-top: 0.8rem">
+            <span style="font-weight: 600">Monthly subtotal:</span>
+            <span id="monthlySubtotalDisplay">₦0.00</span>
+          </div>
+          <div class="flex-between" style="font-weight: 600">
+            <span>Period:</span>
+            <span id="periodDisplay">Not set</span>
+          </div>
+          <div class="flex-between" style="font-weight: 600; margin-top: -0.3rem;">
+            <span>Month multiplier:</span>
+            <span id="monthsDisplay">1</span>
+          </div>
+          
+          <div class="flex-between" style="margin-top: 0.5rem; border-top: 1px solid var(--border-color); padding-top: 0.5rem;">
+            <span style="font-weight: 600">Subtotal Before Discount:</span>
+            <span id="subtotalBeforeDiscountDisplay">₦0.00</span>
+          </div>
+
+          <!-- Discount feature -->
+          <div class="input-group no-print" style="margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label>Discount Type</label>
+              <select id="discountType">
+                <option value="none">None</option>
+                <option value="percentage">Percentage (%)</option>
+                <option value="flat">Flat Amount</option>
+              </select>
+            </div>
+            <div>
+              <label>Discount Value</label>
+              <input type="number" id="discountValue" placeholder="0" min="0" />
+            </div>
+          </div>
+          <div class="flex-between" style="color: var(--danger); font-weight: 600;">
+            <span>Discount:</span>
+            <span id="discountDisplay">-₦0.00</span>
+          </div>
+
+          <div class="flex-between" style="margin-top: 0.5rem; font-weight: 600;">
+            <span>Subtotal After Discount:</span>
+            <span id="subtotalAfterDiscountDisplay">₦0.00</span>
+          </div>
+
+          <!-- VAT Feature -->
+          <div class="toggle-container no-print" style="margin: 0.5rem 0;">
+            <span class="toggle-label">Include VAT (<input type="number" id="customVatRate" style="width:60px; padding:2px; height: 24px;" value="7.5" step="0.1" />%)</span>
+            <label class="switch">
+              <input type="checkbox" id="vatToggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="vat-line" id="vatLine">
+            <span id="vatLabelText">VAT (7.5%)</span>
+            <span id="vatAmountDisplay">₦0.00</span>
+          </div>
+
+          <div class="grand-total" style="margin-top: 0.6rem">
+            <span>GRAND TOTAL</span>
+            <span id="finalTotalInclVatDisplay">₦0.00</span>
+          </div>
+
+          <!-- Balance Tracking feature -->
+          <div class="input-group no-print" style="margin-top: 1rem;">
+            <label>Amount Paid (<span class="curr-symbol-label">₦</span>)</label>
+            <input type="number" id="amountPaidInput" placeholder="0.00" step="0.01" min="0" />
+          </div>
+          <div class="flex-between" style="margin-top: 0.5rem; font-weight: 700; color: var(--danger);">
+            <span>BALANCE DUE:</span>
+            <span id="balanceDueDisplay">₦0.00</span>
+          </div>
+
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 1.5rem" class="no-print">
+          <button id="printBillBtn" class="primary" style="flex: 2">🖨️ Finalize & Print</button>
+          <button id="clearBillBtn" class="secondary" style="flex: 1">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="printInvoiceContainer" class="print-invoice-area"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/invoice.js"></script>
+</body>
+</html>

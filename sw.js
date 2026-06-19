@@ -1,42 +1,60 @@
-const CACHE_NAME = 'equibill-v2';
-const ASSETS_TO_CACHE = [
-  './',
-  './index.html',
-  './style.css', 
-  './manifest.json',
-  './icons/icon-152x152.png',
-  './icons/icon-512.png',
-  './icons/icon-192.png'
-];
+importScripts('https://storage.googleapis.com/workbox-cdn/releases/6.4.1/workbox-sw.js');
 
-// 1. Install Event - Saves files to the browser storage
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('EquiBill: Caching shell assets');
-      return cache.addAll(ASSETS_TO_CACHE);
+if (workbox) {
+  console.log(`EquiBill: Workbox loaded successfully`);
+
+  // Force update clients
+  self.addEventListener('install', () => self.skipWaiting());
+  self.addEventListener('activate', () => self.clients.claim());
+
+  // Set default cache behavior: Stale-While-Revalidate for same origin requests
+  workbox.routing.registerRoute(
+    ({url}) => url.origin === self.location.origin,
+    new workbox.strategies.StaleWhileRevalidate({
+      cacheName: 'equibill-v3-dynamic',
+      plugins: [
+        new workbox.expiration.ExpirationPlugin({
+          maxEntries: 100,
+          maxAgeSeconds: 30 * 24 * 60 * 60, // 30 Days
+        })
+      ]
     })
   );
-  self.skipWaiting();
-});
 
-// 2. Activate Event - Cleans up old versions of the app
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      );
+  // Cache images with a Cache First strategy
+  workbox.routing.registerRoute(
+    ({request}) => request.destination === 'image',
+    new workbox.strategies.CacheFirst({
+      cacheName: 'equibill-v3-images',
+      plugins: [
+        new workbox.expiration.ExpirationPlugin({
+          maxEntries: 50,
+          maxAgeSeconds: 60 * 24 * 60 * 60, // 60 Days
+        })
+      ]
     })
   );
-  self.clients.claim();
-});
 
-// 3. Fetch Event - Serves files from cache if offline
-self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request).then((response) => {
-      return response || fetch(event.request);
-    })
-  );
-});
+  // Precache essential assets
+  workbox.precaching.precacheAndRoute([
+    { url: './index.html', revision: '2' },
+    { url: './invoice.html', revision: '1' },
+    { url: './history.html', revision: '1' },
+    { url: './settings.html', revision: '1' },
+    { url: './style.css', revision: '2' },
+    { url: './manifest.json', revision: '1' },
+    { url: './js/storage.js', revision: '1' },
+    { url: './js/render.js', revision: '1' },
+    { url: './js/nav.js', revision: '1' },
+    { url: './js/app.js', revision: '2' },
+    { url: './js/invoice.js', revision: '1' },
+    { url: './js/history.js', revision: '1' },
+    { url: './js/settings.js', revision: '1' },
+    { url: './icons/APP_ICON.png', revision: '1' },
+    { url: './icons/icon-152x152.png', revision: '1' },
+    { url: './icons/icon-192.png', revision: '1' },
+    { url: './icons/icon-512.png', revision: '1' }
+  ]);
+} else {
+  console.error(`EquiBill: Workbox failed to load`);
+}

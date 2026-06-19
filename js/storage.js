@@ -1,0 +1,97 @@
+const DB_NAME = 'EquiBillDB';
+const DB_VERSION = 1;
+const STORE_NAME = 'equibill_store';
+
+const initDB = () => {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve(request.result);
+    request.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME);
+      }
+    };
+  });
+};
+
+const Storage = {
+  async get(key) {
+    const db = await initDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const request = store.get(key);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  },
+  async set(key, value) {
+    const db = await initDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      const request = store.put(value, key);
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    });
+  },
+  async remove(key) {
+    const db = await initDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      const request = store.delete(key);
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    });
+  },
+  async clear() {
+    const db = await initDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      const request = store.clear();
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    });
+  }
+};
+
+const migrateFromLocalStorage = async () => {
+  const migrated = localStorage.getItem('equibill_migrated_to_idb');
+  if (migrated) return;
+
+  const keys = [
+    "equibill_equipment",
+    "equibill_next_id",
+    "equibill_bill_counter",
+    "equibill_last_timestamp",
+    "equibill_biz_name",
+    "equibill_biz_contact",
+    "equibill_biz_logo",
+    "equibill_biz_currency"
+  ];
+
+  for (const key of keys) {
+    const val = localStorage.getItem(key);
+    if (val !== null) {
+      if (key === "equibill_equipment") {
+        try {
+          await Storage.set(key, JSON.parse(val));
+        } catch (e) {
+          await Storage.set(key, []);
+        }
+      } else {
+        await Storage.set(key, val);
+      }
+    }
+  }
+
+  // Clear localStorage to free up space
+  keys.forEach(k => localStorage.removeItem(k));
+  localStorage.setItem('equibill_migrated_to_idb', 'true');
+};
+
+window.EquiBillStorage = { Storage, migrateFromLocalStorage };
