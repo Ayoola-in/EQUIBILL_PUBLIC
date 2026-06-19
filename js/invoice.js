@@ -44,6 +44,7 @@
   const endDateInput = document.getElementById("endDateInput");
   const monthDifferenceValue = document.getElementById("monthDifferenceValue");
   const monthDifferenceBadge = document.getElementById("monthDifferenceBadge");
+  const monthMultiplierToggle = document.getElementById("monthMultiplierToggle");
   const clientNameInput = document.getElementById("clientNameInput");
   const clientAddressInput = document.getElementById("clientAddressInput");
   const clientFacultyInput = document.getElementById("clientFacultyInput");
@@ -163,7 +164,9 @@
 
   const recalcAndRenderBill = () => {
     const monthsVal = calculateMonthDifference();
-    currentMonths = monthsVal > 0 ? monthsVal : 1;
+    const applyMultiplier = monthMultiplierToggle ? monthMultiplierToggle.checked : true;
+    
+    currentMonths = (monthsVal > 0 && applyMultiplier) ? monthsVal : 1;
     monthsDisplay.innerText = currentMonths;
 
     let monthlyTotal = 0;
@@ -406,6 +409,7 @@
     const dateStr = new Date().toLocaleDateString("en-NG", { year: "numeric", month: "short", day: "numeric" });
 
     // Math re-calculation for history storage
+    const applyMultiplier = monthMultiplierToggle ? monthMultiplierToggle.checked : true;
     let monthlySum = billLines.reduce((acc, l) => acc + l.subtotal, 0);
     monthlySum = roundToTwo(monthlySum);
     const totalBeforeDiscount = roundToTwo(monthlySum * currentMonths);
@@ -452,7 +456,7 @@
     const printData = {
       bizName, bizContact, bizLogo, currency: bizCurrency,
       clientName, clientAddress, clientFaculty, clientDepartment,
-      preparedBy, billInfo, dateStr, periodText, currentMonths,
+      preparedBy, billInfo, dateStr, periodText, currentMonths, applyMultiplier,
       billLines, monthlySum, totalBeforeVat: subtotalAfterDiscount, // Note: printInvoice template uses this logic 
       includeVAT, vatAmount, finalTotal,
       // Pass down extras to be injected directly
@@ -556,8 +560,9 @@
 
   vatToggle.addEventListener("change", recalcAndRenderBill);
   customVatRate.addEventListener("input", recalcAndRenderBill);
-  discountType.addEventListener("change", recalcAndRenderBill);
-  discountValue.addEventListener("input", recalcAndRenderBill);
+  if (discountType) discountType.addEventListener("change", recalcAndRenderBill);
+  if (discountValue) discountValue.addEventListener("input", recalcAndRenderBill);
+  if (monthMultiplierToggle) monthMultiplierToggle.addEventListener("change", recalcAndRenderBill);
   amountPaidInput.addEventListener("input", recalcAndRenderBill);
   startDateInput.addEventListener("change", recalcAndRenderBill);
   endDateInput.addEventListener("change", recalcAndRenderBill);

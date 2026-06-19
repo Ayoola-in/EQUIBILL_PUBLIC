@@ -1107,5 +1107,75 @@ body.dark-mode .option-price {
 
 body.dark-mode input:focus,
 body.dark-mode select:focus {
-  background: #0f172a;
+}
+
+/* TOUR OVERLAY & HIGHLIGHTS */
+.tour-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 9998;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.tour-overlay.show {
+  display: block;
+  opacity: 1;
+}
+
+.tour-highlight {
+  position: relative !important;
+  z-index: 9999 !important;
+  pointer-events: none; /* Prevent interacting with highlighted element during tour */
+  background: var(--card-bg) !important;
+  box-shadow: 0 0 0 4px var(--primary), 0 0 20px rgba(79, 70, 229, 0.4) !important;
+  border-radius: var(--radius-md);
+  transition: all 0.3s ease;
+}
+
+.tour-tooltip {
+  position: fixed;
+  z-index: 10000;
+  background: var(--card-bg);
+  color: var(--text-main);
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  width: 300px;
+  max-width: 90vw;
+  border: 1px solid var(--border-focus);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  display: none;
+  pointer-events: auto;
+}
+
+.tour-tooltip.show {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tour-tooltip h4 {
+  margin-bottom: 0.5rem;
+  font-size: 1.1rem;
+  color: var(--primary);
+}
+
+.tour-tooltip p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+  line-height: 1.4;
+}
+
+.tour-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }

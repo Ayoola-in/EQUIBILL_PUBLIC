@@ -113,3 +113,44 @@ const migrateFromLocalStorage = async () => {
 };
 
 window.EquiBillStorage = { Storage, migrateFromLocalStorage };
+
+// PWA Service Worker & Install Logic
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .catch(err => console.error("EquiBill: SW Registration Failed", err));
+  });
+}
+
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  
+  let installBtn = document.getElementById('installButton');
+  if (!installBtn) {
+    const container = document.createElement('div');
+    container.id = 'installContainer';
+    container.className = 'no-print';
+    installBtn = document.createElement('button');
+    installBtn.id = 'installButton';
+    installBtn.textContent = '📲 Install App';
+    container.appendChild(installBtn);
+    document.body.appendChild(container);
+  }
+  
+  installBtn.classList.add('show');
+  installBtn.addEventListener('click', () => {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then((choiceResult) => {
+      installBtn.classList.remove('show');
+      deferredPrompt = null;
+    });
+  });
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredPrompt = null;
+  const installBtn = document.getElementById('installButton');
+  if (installBtn) installBtn.classList.remove("show");
+});

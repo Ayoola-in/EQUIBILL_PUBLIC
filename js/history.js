@@ -20,6 +20,11 @@
   const historyBody = document.getElementById("historyBody");
   const emptyHistoryMsg = document.getElementById("emptyHistoryMsg");
 
+  const clientSearchInput = document.getElementById("clientSearchInput");
+  const startDateFilter = document.getElementById("startDateFilter");
+  const endDateFilter = document.getElementById("endDateFilter");
+  const historySortSelect = document.getElementById("historySortSelect");
+
   // Modal elements
   const invoiceModal = document.getElementById("invoiceModal");
   const modalPrintContainer = document.getElementById("modalPrintContainer");
@@ -81,13 +86,54 @@
 
   const renderHistory = () => {
     historyBody.innerHTML = "";
-    if (historyStore.length === 0) {
+    
+    // Filtering logic
+    const searchQuery = clientSearchInput ? clientSearchInput.value.toLowerCase() : "";
+    const startDateStr = startDateFilter ? startDateFilter.value : "";
+    const endDateStr = endDateFilter ? endDateFilter.value : "";
+    
+    let filteredHistory = historyStore;
+
+    if (searchQuery) {
+      filteredHistory = filteredHistory.filter(r => (r.clientName || "").toLowerCase().includes(searchQuery));
+    }
+
+    if (startDateStr) {
+      const start = new Date(startDateStr);
+      start.setHours(0, 0, 0, 0);
+      filteredHistory = filteredHistory.filter(r => new Date(r.timestamp) >= start);
+    }
+
+    if (endDateStr) {
+      const end = new Date(endDateStr);
+      end.setHours(23, 59, 59, 999);
+      filteredHistory = filteredHistory.filter(r => new Date(r.timestamp) <= end);
+    }
+    
+    // Sorting logic
+    const sortVal = historySortSelect ? historySortSelect.value : "newest";
+    filteredHistory.sort((a, b) => {
+      if (sortVal === "newest") {
+        return b.timestamp - a.timestamp;
+      } else if (sortVal === "oldest") {
+        return a.timestamp - b.timestamp;
+      } else if (sortVal === "debt-high") {
+        return b.balanceDue - a.balanceDue;
+      } else if (sortVal === "debt-low") {
+        return a.balanceDue - b.balanceDue;
+      } else if (sortVal === "paid-high") {
+        return b.amountPaid - a.amountPaid;
+      }
+      return 0;
+    });
+
+    if (filteredHistory.length === 0) {
       emptyHistoryMsg.style.display = "block";
       return;
     }
     emptyHistoryMsg.style.display = "none";
 
-    historyStore.forEach(record => {
+    filteredHistory.forEach(record => {
       const tr = document.createElement("tr");
       tr.style.borderBottom = "1px solid var(--border-color)";
 
@@ -230,6 +276,11 @@
       historyBody.appendChild(tr);
     });
   };
+
+  if (clientSearchInput) clientSearchInput.addEventListener("input", renderHistory);
+  if (startDateFilter) startDateFilter.addEventListener("change", renderHistory);
+  if (endDateFilter) endDateFilter.addEventListener("change", renderHistory);
+  if (historySortSelect) historySortSelect.addEventListener("change", renderHistory);
 
   await loadState();
 

@@ -408,7 +408,9 @@ const Render = {
     };
     
     totalsBox.appendChild(makeRow('Subtotal:', `${printData.currency}${printData.monthlySum.toFixed(2)}`, false, false));
-    totalsBox.appendChild(makeRow('Month Multiplier:', `× ${printData.currentMonths}`, false, false));
+    if (printData.applyMultiplier !== false && printData.currentMonths > 0) {
+      totalsBox.appendChild(makeRow('Month Multiplier:', `× ${printData.currentMonths}`, false, false));
+    }
     
     const totalRow = makeRow(`TOTAL ${printData.includeVAT ? 'BEFORE VAT' : ''}:`, `${printData.currency}${printData.totalBeforeVat.toFixed(2)}`, true, false);
     totalRow.style.borderBottom = '1px solid #ccdbe8';

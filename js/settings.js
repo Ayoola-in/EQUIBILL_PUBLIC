@@ -26,6 +26,7 @@
   const taxRateInput = document.getElementById("taxRateInput");
   const saveSettingsBtn = document.getElementById("saveSettingsBtn");
   const resetFullAppBtn = document.getElementById("resetFullAppBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
 
   const exportCsvBtn = document.getElementById("exportCsvBtn");
   const exportJsonBtn = document.getElementById("exportJsonBtn");
@@ -42,6 +43,48 @@
 
   const appLogoImg = document.getElementById("appLogoImg");
   const appTitleText = document.getElementById("appTitleText");
+
+  // Password Prompt Elements
+  const passwordPromptModal = document.getElementById("passwordPromptModal");
+  const closePasswordPromptBtn = document.getElementById("closePasswordPromptBtn");
+  const cancelPasswordPromptBtn = document.getElementById("cancelPasswordPromptBtn");
+  const confirmPasswordPromptBtn = document.getElementById("confirmPasswordPromptBtn");
+  const promptPasswordInput = document.getElementById("promptPasswordInput");
+  const passwordPromptTitle = document.getElementById("passwordPromptTitle");
+  const passwordPromptMsg = document.getElementById("passwordPromptMsg");
+
+  let passwordPromptResolver = null;
+
+  const showPasswordPrompt = (title, message) => {
+    return new Promise((resolve) => {
+      passwordPromptTitle.textContent = title;
+      passwordPromptMsg.textContent = message;
+      promptPasswordInput.value = "";
+      passwordPromptModal.classList.add("show");
+      promptPasswordInput.focus();
+      
+      passwordPromptResolver = resolve;
+    });
+  };
+
+  const closePasswordPrompt = (success) => {
+    passwordPromptModal.classList.remove("show");
+    if (passwordPromptResolver) {
+      passwordPromptResolver(success);
+      passwordPromptResolver = null;
+    }
+  };
+
+  const verifyPassword = async () => {
+    const session = window.EquiBillAuth.getSession();
+    if (!session) return false;
+    try {
+      await window.EquiBillAuth.loginUser(session, promptPasswordInput.value);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
 
   const loadState = async () => {
     bizName = await Storage.get(STORAGE_KEYS.BIZ_NAME) || "EquiBill";
@@ -131,6 +174,8 @@
 
   const resetFullApplication = async () => {
     if (confirm("WARNING: This will delete ALL inventory, history, and settings! Are you sure?")) {
+      const authorized = await showPasswordPrompt("Reset Application", "Enter your password to confirm data reset.");
+      if (!authorized) return;
       await Storage.clear();
       alert("Application data reset. The page will now reload.");
       window.location.reload();
@@ -221,6 +266,30 @@
 
     saveSettingsBtn.addEventListener("click", async (e) => { e.preventDefault(); await saveBusinessSettings(); });
     resetFullAppBtn.addEventListener("click", resetFullApplication);
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", () => {
+        if (confirm("Are you sure you want to log out?")) {
+          window.EquiBillAuth.logoutUser();
+        }
+      });
+    }
+
+    // Password Prompt Events
+    closePasswordPromptBtn.addEventListener("click", () => closePasswordPrompt(false));
+    cancelPasswordPromptBtn.addEventListener("click", () => closePasswordPrompt(false));
+    confirmPasswordPromptBtn.addEventListener("click", async () => {
+      confirmPasswordPromptBtn.disabled = true;
+      confirmPasswordPromptBtn.textContent = "Verifying...";
+      const isValid = await verifyPassword();
+      confirmPasswordPromptBtn.disabled = false;
+      confirmPasswordPromptBtn.textContent = "Verify";
+      
+      if (isValid) {
+        closePasswordPrompt(true);
+      } else {
+        alert("Incorrect password.");
+      }
+    });
     
     if (darkModeToggle) {
       darkModeToggle.addEventListener("change", (e) => {
@@ -240,10 +309,15 @@
       importJsonBtn.addEventListener("click", () => importJsonFile.click());
     }
     if (importJsonFile) {
-      importJsonFile.addEventListener("change", (e) => {
+      importJsonFile.addEventListener("change", async (e) => {
         if (e.target.files.length > 0) {
           if (confirm("Are you sure you want to restore this backup? This will overwrite your existing data.")) {
-            importFromJson(e.target.files[0]);
+            const authorized = await showPasswordPrompt("Restore Backup", "Enter your password to authorize backup restoration.");
+            if (authorized) {
+              importFromJson(e.target.files[0]);
+            } else {
+              e.target.value = '';
+            }
           } else {
             e.target.value = ''; // clear input
           }

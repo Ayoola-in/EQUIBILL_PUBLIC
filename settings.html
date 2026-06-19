@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover" />
   <title>EquiBill · Settings</title>
   <meta name="theme-color" content="#0a2e4a">
+  <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -106,16 +107,42 @@
           </div>
         </div>
 
-        <div style="margin-top: 3rem; text-align: center; border-top: 1px dashed var(--border-color); padding-top: 1rem;">
-          <button id="resetFullAppBtn" class="secondary small" style="width: auto; color: var(--danger); border-color: var(--danger-glow);">
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 3rem;">
+          <button id="resetFullAppBtn" class="secondary" style="color: var(--danger); border-color: var(--danger-glow);">
             ⚠️ Reset Application Data
+          </button>
+          
+          <button id="logoutBtn" class="secondary" style="color: #475569; border-color: #cbd5e1;">
+            🚪 Log Out
           </button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- Password Prompt Modal -->
+  <div class="modal-overlay" id="passwordPromptModal">
+    <div class="modal-content" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 id="passwordPromptTitle">Authentication Required</h3>
+        <button class="modal-close-btn" id="closePasswordPromptBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 1rem; color: var(--text-muted); font-size: 0.9rem;" id="passwordPromptMsg">Please enter your password to continue.</p>
+        <div class="input-group">
+          <label for="promptPasswordInput">Password</label>
+          <input type="password" id="promptPasswordInput" placeholder="Enter your password">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary" id="cancelPasswordPromptBtn">Cancel</button>
+        <button class="primary" id="confirmPasswordPromptBtn">Verify</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/nav.js"></script>
   <script src="js/settings.js"></script>
 </body>

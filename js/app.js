@@ -144,31 +144,6 @@
     });
   };
 
-  // PWA Install Logic
-  let deferredPrompt;
-  const installBtn = document.getElementById('installButton');
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    if (installBtn) {
-      installBtn.classList.add('show');
-      installBtn.addEventListener('click', () => {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then((choiceResult) => {
-          if (choiceResult.outcome === 'accepted') { console.log('User accepted install'); }
-          installBtn.classList.remove('show');
-          deferredPrompt = null;
-        });
-      });
-    }
-  });
-
-  window.addEventListener("appinstalled", () => {
-    console.log("EquiBill: ✅ PWA installed successfully");
-    deferredPrompt = null;
-    if (installBtn) installBtn.classList.remove("show");
-  });
-
   // Init
   await loadState();
   attachEvents();

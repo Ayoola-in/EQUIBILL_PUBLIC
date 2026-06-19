@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover" />
   <title>EquiBill · History Ledger</title>
   <meta name="theme-color" content="#0a2e4a">
+  <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -24,8 +25,21 @@
 
     <div class="dashboard" style="grid-template-columns: 1fr; margin-top: 1.8rem;">
       <div class="card">
-        <div class="section-header">
+        <div class="section-header" style="flex-wrap: wrap; gap: 10px;">
           <h2>📖 Past Invoices</h2>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; flex: 1; justify-content: flex-end;">
+            <input type="text" id="clientSearchInput" placeholder="Search by Client Name..." style="max-width: 200px; padding: 6px 12px; font-size: 0.9rem;" />
+            <input type="date" id="startDateFilter" style="max-width: 130px; padding: 6px; font-size: 0.9rem;" title="Start Date" />
+            <span style="align-self: center; color: var(--text-muted); font-size: 0.9rem;">to</span>
+            <input type="date" id="endDateFilter" style="max-width: 130px; padding: 6px; font-size: 0.9rem;" title="End Date" />
+            <select id="historySortSelect" style="max-width: 160px; padding: 6px; font-size: 0.9rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-app); color: var(--text-main);">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="debt-high">Highest Debt</option>
+              <option value="debt-low">Lowest Debt</option>
+              <option value="paid-high">Highest Payment</option>
+            </select>
+          </div>
         </div>
         <div style="overflow-x: auto;">
           <table id="historyTable" style="width: 100%; border-collapse: collapse; text-align: left;">
