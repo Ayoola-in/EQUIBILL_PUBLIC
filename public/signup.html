@@ -51,23 +51,23 @@
     <form id="signupForm">
       <div class="input-group">
         <label for="fullNameInput">Full Name</label>
-        <input type="text" id="fullNameInput" placeholder="Enter your full name">
+        <input type="text" id="fullNameInput" name="fullName" autocomplete="name" placeholder="Enter your full name">
       </div>
 
       <div class="input-group">
         <label for="emailInput">Email Address</label>
-        <input type="email" id="emailInput" required placeholder="Enter your email address">
+        <input type="email" id="emailInput" name="email" autocomplete="email" required placeholder="Enter your email address">
       </div>
 
       <div class="input-group">
         <label for="usernameInput">Username</label>
-        <input type="text" id="usernameInput" required placeholder="Choose a username" minlength="3">
+        <input type="text" id="usernameInput" name="username" autocomplete="username" required placeholder="Choose a username" minlength="3">
       </div>
       
       <div class="input-group">
         <label for="passwordInput">Password</label>
         <div style="position: relative; display: flex; align-items: center;">
-          <input type="password" id="passwordInput" required placeholder="Choose a password" style="width: 100%; padding-right: 60px;">
+          <input type="password" id="passwordInput" name="password" autocomplete="new-password" required placeholder="Choose a password" style="width: 100%; padding-right: 60px;">
           <button type="button" class="togglePassword" data-target="passwordInput" style="position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: var(--primary); font-size: 0.85rem; font-weight: 600;">Show</button>
         </div>
         <ul class="pwd-checklist" id="pwdChecklist">
@@ -82,7 +82,7 @@
       <div class="input-group">
         <label for="confirmPasswordInput">Confirm Password</label>
         <div style="position: relative; display: flex; align-items: center;">
-          <input type="password" id="confirmPasswordInput" required placeholder="Confirm your password" style="width: 100%; padding-right: 60px;">
+          <input type="password" id="confirmPasswordInput" name="confirmPassword" autocomplete="new-password" required placeholder="Confirm your password" style="width: 100%; padding-right: 60px;">
           <button type="button" class="togglePassword" data-target="confirmPasswordInput" style="position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: var(--primary); font-size: 0.85rem; font-weight: 600;">Show</button>
         </div>
         <div id="pwdMatchMsg" style="font-size: 0.8rem; margin-top: 0.5rem; display: none;"></div>

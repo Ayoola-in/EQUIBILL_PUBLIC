@@ -24,13 +24,13 @@
     <form id="loginForm">
       <div class="input-group">
         <label for="usernameInput">Email or Username</label>
-        <input type="text" id="usernameInput" required placeholder="Enter email or username">
+        <input type="text" id="usernameInput" name="username" autocomplete="username" required placeholder="Enter email or username">
       </div>
       
       <div class="input-group">
         <label for="passwordInput">Password</label>
         <div style="position: relative; display: flex; align-items: center;">
-          <input type="password" id="passwordInput" required placeholder="Enter your password" style="width: 100%; padding-right: 60px;">
+          <input type="password" id="passwordInput" name="password" autocomplete="current-password" required placeholder="Enter your password" style="width: 100%; padding-right: 60px;">
           <button type="button" id="togglePassword" style="position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: var(--primary); font-size: 0.85rem; font-weight: 600;">Show</button>
         </div>
       </div>
