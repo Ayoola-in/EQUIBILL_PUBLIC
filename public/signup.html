@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover" />
+  <title>EquiBill · Sign Up</title>
+  <meta name="theme-color" content="#0a2e4a">
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <style>
+    .pwd-checklist {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      padding-left: 0;
+      list-style: none;
+    }
+    .pwd-checklist li {
+      margin-bottom: 0.2rem;
+      display: flex;
+      align-items: center;
+    }
+    .pwd-checklist li::before {
+      content: '✗';
+      color: #e74c3c;
+      margin-right: 6px;
+      font-weight: bold;
+    }
+    .pwd-checklist li.valid::before {
+      content: '✓';
+      color: #2ecc71;
+    }
+    .pwd-checklist li.valid {
+      color: #2ecc71;
+    }
+  </style>
+</head>
+<body style="padding-bottom: 0;">
+  <div class="bg-bubble-1"></div>
+  <div class="bg-bubble-2"></div>
+  
+  <div class="app-wrapper" style="max-width: 400px; padding: 2.5rem 2rem; margin: auto;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <img src="icons/APP_ICON.png" alt="EquiBill Logo" style="width: 60px; height: 60px; border-radius: 12px; margin-bottom: 1rem; box-shadow: var(--shadow-sm);">
+      <h1 style="justify-content: center;">Create Account</h1>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">Join EquiBill to manage your invoices</p>
+    </div>
+
+    <form id="signupForm">
+      <div class="input-group">
+        <label for="fullNameInput">Full Name</label>
+        <input type="text" id="fullNameInput" placeholder="Enter your full name">
+      </div>
+
+      <div class="input-group">
+        <label for="emailInput">Email Address</label>
+        <input type="email" id="emailInput" required placeholder="Enter your email address">
+      </div>
+
+      <div class="input-group">
+        <label for="usernameInput">Username</label>
+        <input type="text" id="usernameInput" required placeholder="Choose a username" minlength="3">
+      </div>
+      
+      <div class="input-group">
+        <label for="passwordInput">Password</label>
+        <div style="position: relative; display: flex; align-items: center;">
+          <input type="password" id="passwordInput" required placeholder="Choose a password" style="width: 100%; padding-right: 60px;">
+          <button type="button" class="togglePassword" data-target="passwordInput" style="position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: var(--primary); font-size: 0.85rem; font-weight: 600;">Show</button>
+        </div>
+        <ul class="pwd-checklist" id="pwdChecklist">
+          <li id="req-length">At least 8 characters</li>
+          <li id="req-upper">At least 1 uppercase letter</li>
+          <li id="req-lower">At least 1 lowercase letter</li>
+          <li id="req-number">At least 1 number</li>
+          <li id="req-special">At least 1 special character</li>
+        </ul>
+      </div>
+
+      <div class="input-group">
+        <label for="confirmPasswordInput">Confirm Password</label>
+        <div style="position: relative; display: flex; align-items: center;">
+          <input type="password" id="confirmPasswordInput" required placeholder="Confirm your password" style="width: 100%; padding-right: 60px;">
+          <button type="button" class="togglePassword" data-target="confirmPasswordInput" style="position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: var(--primary); font-size: 0.85rem; font-weight: 600;">Show</button>
+        </div>
+        <div id="pwdMatchMsg" style="font-size: 0.8rem; margin-top: 0.5rem; display: none;"></div>
+      </div>
+      
+      <button type="submit" id="submitBtn" class="primary" style="width: 100%; margin-top: 1rem; padding: 0.8rem;" disabled>Sign Up</button>
+    </form>
+    
+    <div style="margin-top: 1rem; text-align: center;">
+      <span style="color: var(--text-muted); font-size: 0.85rem;">— OR —</span>
+    </div>
+    
+    <div style="margin-top: 1rem;">
+      <a href="/api/auth/google" class="google-btn" style="display: flex; align-items: center; justify-content: center; width: 100%; padding: 0.8rem; background: white; border: 1px solid #ddd; border-radius: 8px; text-decoration: none; color: #333; font-weight: 500; box-shadow: var(--shadow-sm); transition: background 0.2s;">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" style="width: 20px; height: 20px; margin-right: 10px;">
+        Sign up with Google
+      </a>
+    </div>
+
+    <div style="text-align: center; margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-muted);">
+      Already have an account? <a href="login.html" style="color: var(--primary); font-weight: 600; text-decoration: none;">Sign In</a>
+    </div>
+  </div>
+
+  <script>
+    const passwordInput = document.getElementById("passwordInput");
+    const confirmPasswordInput = document.getElementById("confirmPasswordInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const pwdMatchMsg = document.getElementById("pwdMatchMsg");
+
+    const reqLength = document.getElementById("req-length");
+    const reqUpper = document.getElementById("req-upper");
+    const reqLower = document.getElementById("req-lower");
+    const reqNumber = document.getElementById("req-number");
+    const reqSpecial = document.getElementById("req-special");
+
+    let isPasswordValid = false;
+
+    // Password validation logic
+    passwordInput.addEventListener("input", () => {
+      const val = passwordInput.value;
+      
+      const hasLength = val.length >= 8;
+      const hasUpper = /[A-Z]/.test(val);
+      const hasLower = /[a-z]/.test(val);
+      const hasNumber = /[0-9]/.test(val);
+      const hasSpecial = /[\W_]/.test(val);
+
+      reqLength.className = hasLength ? 'valid' : '';
+      reqUpper.className = hasUpper ? 'valid' : '';
+      reqLower.className = hasLower ? 'valid' : '';
+      reqNumber.className = hasNumber ? 'valid' : '';
+      reqSpecial.className = hasSpecial ? 'valid' : '';
+
+      isPasswordValid = hasLength && hasUpper && hasLower && hasNumber && hasSpecial;
+      checkFormValidity();
+    });
+
+    confirmPasswordInput.addEventListener("input", () => {
+      checkFormValidity();
+    });
+
+    function checkFormValidity() {
+      const val1 = passwordInput.value;
+      const val2 = confirmPasswordInput.value;
+
+      if (val2.length > 0) {
+        pwdMatchMsg.style.display = 'block';
+        if (val1 === val2) {
+          pwdMatchMsg.textContent = 'Passwords match';
+          pwdMatchMsg.style.color = '#2ecc71';
+        } else {
+          pwdMatchMsg.textContent = 'Passwords do not match';
+          pwdMatchMsg.style.color = '#e74c3c';
+        }
+      } else {
+        pwdMatchMsg.style.display = 'none';
+      }
+
+      submitBtn.disabled = !(isPasswordValid && val1 === val2 && val1.length > 0);
+    }
+
+    // Toggle Show/Hide Password
+    document.querySelectorAll('.togglePassword').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const targetId = this.getAttribute('data-target');
+        const input = document.getElementById(targetId);
+        const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+        input.setAttribute('type', type);
+        this.textContent = type === 'password' ? 'Show' : 'Hide';
+      });
+    });
+
+    document.getElementById("signupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById("fullNameInput").value.trim();
+      const email = document.getElementById("emailInput").value.trim();
+      const username = document.getElementById("usernameInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+
+      try {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Creating Account...";
+        await window.EquiBillAuth.registerUser(username, email, fullName, password);
+        // Auto-login after registration
+        await window.EquiBillAuth.loginUser(email, password);
+        window.location.href = "index.html";
+      } catch (err) {
+        alert(err.message);
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign Up";
+      }
+    });
+  </script>
+</body>
+</html>
